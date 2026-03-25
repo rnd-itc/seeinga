@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👁 أنا أرى</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f0;--amber:#f4a535;--amber2:#e8821a;--gold:#f7c948;--rose:#f06a6a;--teal:#2bbfa8;--purple:#8b5cf6;--blue:#3bb4e8;--ink:#1e1b2e;--mid:#4a4460;--muted:#7a7090;--card:rgba(255,255,255,0.88);--shadow:0 4px 24px rgba(60,40,120,0.09);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;direction:rtl;min-height:100vh;overflow-x:hidden;position:relative;}
+.bg-blobs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.3;animation:blobDrift var(--dur,18s) ease-in-out infinite alternate;}
+@keyframes blobDrift{from{transform:translate(0,0);}to{transform:translate(var(--tx,20px),var(--ty,15px));}}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:26px 20px 70px;max-width:560px;margin:0 auto;flex-direction:column;align-items:center;}
+.screen.active{display:flex;animation:fadeUp 0.45s cubic-bezier(0.22,1,0.36,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+.home-eye{margin:20px 0 8px;width:150px;height:150px;display:flex;align-items:center;justify-content:center;}
+.eye-outer{width:136px;height:76px;border:4px solid var(--amber);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:linear-gradient(180deg,#fff8e0,#fdecc0);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(244,165,53,0.25);animation:eyeBlink 7s ease-in-out infinite;position:relative;overflow:hidden;}
+.eye-outer::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,0.6),transparent 70%);}
+@keyframes eyeBlink{0%,90%,100%{transform:scaleY(1);}94%,97%{transform:scaleY(0.07);}}
+.eye-iris{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#6366f1,#2d1a8a 55%,#1a0f5c);border:3px solid var(--amber);position:relative;animation:eyeMove 8s ease-in-out infinite;}
+@keyframes eyeMove{0%,100%{transform:translateX(0);}30%{transform:translateX(-7px);}70%{transform:translateX(7px);}}
+.eye-pupil{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#444,#000);}
+.eye-pupil::after{content:'';position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.9);}
+.home-title{font-size:3rem;font-weight:900;color:var(--ink);letter-spacing:-1px;text-align:center;margin-bottom:4px;}
+.home-title span{color:var(--amber);}
+.home-sub{font-size:1.1rem;color:var(--muted);text-align:center;line-height:1.75;margin-bottom:28px;max-width:320px;}
+.stage-pills{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:28px;}
+.stage-pill{background:var(--card);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);border:2px solid transparent;}
+.stage-pill:nth-child(1){border-color:rgba(244,165,53,0.4);}
+.stage-pill:nth-child(2){border-color:rgba(43,191,168,0.4);}
+.stage-pill:nth-child(3){border-color:rgba(240,106,106,0.4);}
+.pill-icon{font-size:2rem;}
+.pill-title{font-size:1.1rem;font-weight:800;color:var(--ink);margin-bottom:2px;}
+.pill-desc{font-size:0.92rem;color:var(--muted);line-height:1.4;}
+.setup-wrap{width:100%;background:var(--card);border-radius:20px;padding:24px 20px;box-shadow:var(--shadow);margin-bottom:20px;}
+.setup-title{font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:6px;}
+.setup-sub{font-size:1rem;color:var(--muted);margin-bottom:18px;line-height:1.55;}
+.player-row{display:flex;gap:10px;margin-bottom:10px;align-items:center;}
+.player-input{flex:1;background:#f5f0ff;border:2px solid rgba(139,92,246,0.22);border-radius:12px;padding:13px 15px;font-family:'Cairo',sans-serif;font-size:1.1rem;color:var(--ink);outline:none;direction:rtl;transition:border-color 0.2s;}
+.player-input:focus{border-color:var(--purple);}
+.player-input::placeholder{color:rgba(74,68,96,0.35);}
+.btn-remove{background:none;border:2px solid rgba(240,106,106,0.3);border-radius:10px;cursor:pointer;font-size:1rem;color:rgba(240,106,106,0.6);padding:8px 12px;transition:all 0.2s;flex-shrink:0;}
+.btn-remove:hover{background:rgba(240,106,106,0.1);color:var(--rose);}
+.btn-add-player{display:flex;align-items:center;gap:8px;margin-top:6px;background:rgba(139,92,246,0.08);border:2px solid rgba(139,92,246,0.25);border-radius:12px;padding:11px 18px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;color:var(--purple);transition:all 0.2s;}
+.btn{padding:15px 28px;border:none;border-radius:14px;font-family:'Cairo',sans-serif;font-size:1.2rem;font-weight:800;cursor:pointer;transition:all 0.22s;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;}
+.btn-gold{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#fff;box-shadow:0 4px 18px rgba(244,165,53,0.3);}
+.btn-gold:hover{transform:translateY(-3px);}
+.btn-teal{background:linear-gradient(135deg,#2bbfa8,#1a9e8a);color:#fff;box-shadow:0 4px 18px rgba(43,191,168,0.28);}
+.btn-rose{background:linear-gradient(135deg,#f06a6a,#c8353d);color:#fff;box-shadow:0 4px 18px rgba(240,106,106,0.28);}
+.btn-ghost{background:var(--card);border:2px solid rgba(74,68,96,0.14);color:var(--mid);font-size:1.05rem;margin-top:10px;box-shadow:var(--shadow);}
+.btn-back{background:none;border:none;color:var(--muted);font-family:'Cairo',sans-serif;font-size:1rem;cursor:pointer;padding:6px 0;margin-bottom:18px;align-self:flex-start;display:flex;align-items:center;gap:6px;}
+.stage-header{width:100%;display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);}
+.s1-header{border-right:5px solid var(--amber);}
+.s2-header{border-right:5px solid var(--teal);}
+.s3-header{border-right:5px solid var(--rose);}
+.sh-icon{font-size:2.6rem;}
+.sh-title{font-size:1.4rem;font-weight:900;color:var(--ink);margin-bottom:2px;}
+.sh-sub{font-size:0.9rem;color:var(--muted);line-height:1.45;}
+.progress-bar{width:100%;height:7px;background:#ede8ff;border-radius:4px;margin-bottom:22px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1);}
+.s1 .progress-fill{background:linear-gradient(90deg,var(--amber2),var(--amber));}
+.s2 .progress-fill{background:linear-gradient(90deg,#1a9e8a,var(--teal));}
+.s3 .progress-fill{background:linear-gradient(90deg,#c8353d,var(--rose));}
+.turns-strip{display:flex;width:100%;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px;}
+.turn-tag{background:var(--card);border:2px solid rgba(74,68,96,0.14);border-radius:30px;padding:8px 16px;font-size:1rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:all 0.22s;color:var(--mid);flex-shrink:0;box-shadow:var(--shadow);}
+.turn-tag.active{background:var(--amber);border-color:var(--amber2);color:#fff;box-shadow:0 4px 14px rgba(244,165,53,0.35);}
+.prompt-card{width:100%;background:linear-gradient(135deg,#fff9e6,#fff3cc);border:2.5px solid rgba(244,165,53,0.4);border-radius:22px;padding:28px 24px;text-align:center;margin-bottom:20px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 8px 30px rgba(244,165,53,0.14);position:relative;overflow:hidden;}
+.prompt-card::after{content:'👁';position:absolute;bottom:-16px;left:-12px;font-size:5rem;opacity:0.06;}
+.prompt-lead{font-size:1.2rem;font-weight:700;color:var(--muted);}
+.prompt-text{font-size:2rem;font-weight:900;color:var(--amber2);line-height:1.4;min-height:64px;display:flex;align-items:center;justify-content:center;transition:opacity 0.3s,transform 0.3s;}
+.prompt-text.changing{opacity:0;transform:scale(0.9);}
+.info-box{width:100%;background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow);}
+.info-box p{font-size:1.05rem;color:var(--mid);line-height:1.75;}
+.info-box strong{color:var(--ink);}
+.q-card{width:100%;min-height:210px;perspective:900px;margin-bottom:20px;cursor:pointer;}
+.q-card-inner{width:100%;height:100%;min-height:210px;position:relative;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.4,0,0.2,1);border-radius:22px;}
+.q-card-inner.flipped{transform:rotateY(180deg);}
+.q-face{position:absolute;inset:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.q-front{background:linear-gradient(135deg,#e8fff9,#ccf7ef);border:2.5px solid rgba(43,191,168,0.4);}
+.q-back{background:linear-gradient(135deg,#ccf7ef,#b3f0e4);border:2.5px solid rgba(43,191,168,0.6);transform:rotateY(180deg);}
+.q-front-icon{font-size:3.8rem;animation:qFloat 4s ease-in-out infinite;}
+@keyframes qFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.q-front-text{font-size:1.2rem;font-weight:600;color:var(--teal);}
+.q-text{font-size:1.5rem;font-weight:800;color:#0d6e60;text-align:center;line-height:1.55;}
+.q-sub{font-size:1rem;color:#1a9e8a;text-align:center;line-height:1.6;}
+.q-dots{display:flex;gap:8px;justify-content:center;margin-bottom:16px;}
+.q-dot{width:9px;height:9px;border-radius:50%;background:#e0e0e0;border:2px solid #ccc;transition:all 0.3s;}
+.q-dot.done{background:var(--teal);border-color:var(--teal);box-shadow:0 0 8px rgba(43,191,168,0.5);}
+.spin-wrap{width:100%;display:flex;flex-direction:column;align-items:center;margin-bottom:22px;gap:18px;}
+.spin-circle{width:190px;height:190px;border-radius:50%;background:linear-gradient(135deg,#ffe4e4,#ffcaca);border:4px solid rgba(240,106,106,0.5);box-shadow:0 8px 40px rgba(240,106,106,0.2),inset 0 0 30px rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.15s,box-shadow 0.3s;position:relative;overflow:hidden;}
+.spin-circle:hover{transform:scale(1.05);}
+.spin-circle.spinning{animation:spinAnim 0.8s cubic-bezier(0.4,0,0.2,1) forwards;}
+@keyframes spinAnim{0%{transform:rotate(0) scale(1);}40%{transform:rotate(180deg) scale(1.09);}70%{transform:rotate(340deg) scale(0.97);}100%{transform:rotate(360deg) scale(1);}}
+.spin-inner{font-size:1.15rem;font-weight:800;color:#c8353d;text-align:center;padding:16px;line-height:1.5;opacity:0;transition:opacity 0.4s 0.55s;}
+.spin-inner.show{opacity:1;}
+.spin-hint{font-size:1.1rem;color:var(--muted);text-align:center;}
+.c-card{width:100%;background:linear-gradient(135deg,#fff0f0,#ffe0e0);border:2.5px solid rgba(240,106,106,0.35);border-radius:22px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 28px rgba(240,106,106,0.12);}
+.c-label{font-size:0.95rem;color:var(--muted);font-weight:600;}
+.c-text{font-size:1.6rem;font-weight:900;color:#c8353d;line-height:1.45;transition:opacity 0.3s;}
+.c-text.changing{opacity:0;}
+.trophy-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px;text-align:center;}
+.trophy-anim{font-size:6rem;animation:trophyPop 0.8s cubic-bezier(0.175,0.885,0.32,1.275) both;}
+@keyframes trophyPop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.trophy-title{font-size:2.6rem;font-weight:900;color:var(--ink);}
+.trophy-sub{font-size:1.15rem;color:var(--mid);line-height:1.8;max-width:300px;}
+.confetti-piece{position:fixed;border-radius:2px;pointer-events:none;animation:confettiFall var(--dur,3s) linear var(--delay,0s) forwards;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob" style="width:430px;height:430px;background:#fde68a;top:-110px;right:-90px;--dur:20s;--tx:25px;--ty:20px;"></div>
+  <div class="blob" style="width:370px;height:370px;background:#a7f3d0;bottom:-70px;left:-70px;--dur:24s;--tx:-20px;--ty:15px;"></div>
+  <div class="blob" style="width:310px;height:310px;background:#fca5a5;top:38%;right:-50px;--dur:17s;--tx:15px;--ty:-25px;"></div>
+  <div class="blob" style="width:260px;height:260px;background:#c4b5fd;top:25%;left:-55px;--dur:21s;--tx:20px;--ty:20px;"></div>
+</div>
+
+<!-- الرئيسية -->
+<div id="screen-home" class="screen active">
+  <div class="home-eye"><div class="eye-outer"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div>
+  <div class="home-title">👁 <span>أنا</span> أرى</div>
+  <p class="home-sub">لعبة اكتشاف وتفضّل لكل العائلة —<br>في الملجأ وفي كل مكان ✨</p>
+  <div class="stage-pills">
+    <div class="stage-pill"><div class="pill-icon">🔍</div><div><div class="pill-title">المرحلة أ — الاكتشاف</div><div class="pill-desc">نجد أشياء في الغرفة حسب الأدلة</div></div></div>
+    <div class="stage-pill"><div class="pill-icon">🧐</div><div><div class="pill-title">المرحلة ب — التحقيق</div><div class="pill-desc">نطرح أسئلة فضولية عن الشيء</div></div></div>
+    <div class="stage-pill"><div class="pill-icon">✨</div><div><div class="pill-title">المرحلة ج — الإبداع</div><div class="pill-desc">نبتكر ونحكي ونلعب!</div></div></div>
+  </div>
+  <button class="btn btn-gold" onclick="showScreen('setup')">🎮 نبدأ!</button>
+</div>
+
+<!-- الإعداد -->
+<div id="screen-setup" class="screen">
+  <div style="height:16px;"></div>
+  <div class="home-title" style="font-size:2rem;margin-bottom:6px;">👥 من يلعب؟</div>
+  <p class="home-sub" style="margin-bottom:22px;">أضيفوا أسماء اللاعبين</p>
+  <div class="setup-wrap">
+    <div class="setup-title">أسماء اللاعبين</div>
+    <div class="setup-sub">أضيفوا حتى ٦ لاعبين — ثم اضغلوا "يلا نبدأ"</div>
+    <div id="players-list">
+      <div class="player-row"><input class="player-input" type="text" placeholder="اسم اللاعب/ة ١ (مثلاً: أمّي)" maxlength="12"><button class="btn-remove" onclick="removePlayer(this)">✕</button></div>
+      <div class="player-row"><input class="player-input" type="text" placeholder="اسم اللاعب/ة ٢ (مثلاً: أبي)" maxlength="12"><button class="btn-remove" onclick="removePlayer(this)">✕</button></div>
+    </div>
+    <button class="btn-add-player" id="btn-add" onclick="addPlayerRow()">➕ أضف/ي لاعباً</button>
+  </div>
+  <button class="btn btn-gold" onclick="startGame()">🚀 يلا نبدأ!</button>
+  <button class="btn-back" onclick="showScreen('home')">← رجوع</button>
+</div>
+
+<!-- المرحلة أ -->
+<div id="screen-s1" class="screen">
+  <button class="btn-back" onclick="showScreen('home')">← رجوع</button>
+  <div class="progress-bar s1"><div class="progress-fill" id="s1-progress" style="width:0%"></div></div>
+  <div class="stage-header s1-header"><div class="sh-icon">🔍</div><div><div class="sh-title">المرحلة أ — الاكتشاف</div><div class="sh-sub">جدوا أشياء في الغرفة حسب الدليل</div></div></div>
+  <p style="font-size:1.05rem;color:var(--muted);margin-bottom:8px;align-self:flex-start;font-weight:600;">دور من الآن؟</p>
+  <div class="turns-strip" id="turns-strip"></div>
+  <div class="prompt-card">
+    <div class="prompt-lead">أنا أرى شيئاً...</div>
+    <div class="prompt-text" id="s1-prompt">اضغلوا للدليل الأول 👇</div>
+  </div>
+  <div class="info-box">
+    <p>👆 <strong id="current-player-name">لاعب</strong> يقول الدليل بصوت — الباقون <strong>يخمّنون</strong> أي شيء.<br>من وجده — <strong>يأخذ الدور التالي!</strong></p>
+  </div>
+  <button class="btn btn-gold" onclick="nextClue()">🎲 دليل جديد</button>
+  <button class="btn btn-ghost" id="s1-next" onclick="goToS2()" style="display:none">✅ نجحنا! للمرحلة ب ←</button>
+  <button class="btn btn-ghost" onclick="goToS2()" style="margin-top:6px;font-size:0.9rem;opacity:0.65;">تخطّى للمرحلة ب</button>
+</div>
+
+<!-- المرحلة ب -->
+<div id="screen-s2" class="screen">
+  <button class="btn-back" onclick="showScreen('s1')">← رجوع</button>
+  <div class="progress-bar s2"><div class="progress-fill" id="s2-progress" style="width:0%"></div></div>
+  <div class="stage-header s2-header"><div class="sh-icon">🧐</div><div><div class="sh-title">المرحلة ب — التحقيق</div><div class="sh-sub">أسئلة فضولية عن الشيء الذي وجدتموه</div></div></div>
+  <div class="info-box"><p>اضغلوا البطاقة لاكتشاف سؤال 🃏<br>كل شخص يجيب بدوره — <strong>لا توجد إجابات خاطئة!</strong></p></div>
+  <div class="q-dots" id="q-dots"></div>
+  <div class="q-card" onclick="flipQuestion()">
+    <div class="q-card-inner" id="q-inner">
+      <div class="q-face q-front"><div class="q-front-icon">🃏</div><div class="q-front-text">اضغلوا لاكتشاف سؤال</div></div>
+      <div class="q-face q-back"><div class="q-text" id="q-text">?</div><div class="q-sub" id="q-sub"></div></div>
+    </div>
+  </div>
+  <button class="btn btn-teal" onclick="nextQuestion()">🔄 سؤال آخر</button>
+  <button class="btn btn-ghost" onclick="goToS3()">عبرنا! للمرحلة ج ←</button>
+</div>
+
+<!-- المرحلة ج -->
+<div id="screen-s3" class="screen">
+  <button class="btn-back" onclick="showScreen('s2')">← رجوع</button>
+  <div class="progress-bar s3"><div class="progress-fill" id="s3-progress" style="width:0%"></div></div>
+  <div class="stage-header s3-header"><div class="sh-icon">✨</div><div><div class="sh-title">المرحلة ج — الإبداع</div><div class="sh-sub">نبتكر ونلعب مع الشيء</div></div></div>
+  <div class="info-box"><p>اضغلوا الدائرة للحصول على تحدٍّ 🎨<br><strong>كلما كان أكثر طرافة — كلما كان أفضل!</strong></p></div>
+  <div class="spin-wrap">
+    <div class="spin-circle" id="spin-circle" onclick="spinChallenge()"><div class="spin-inner show" id="spin-inner">اضغلوا!<br>🎡</div></div>
+    <div class="spin-hint" id="spin-hint">👇 اضغلوا للحصول على تحدٍّ</div>
+  </div>
+  <div class="c-card" id="c-card" style="display:none;"><div class="c-label">تحديّكم:</div><div class="c-text" id="c-text"></div></div>
+  <button class="btn btn-rose" onclick="spinChallenge()" style="margin-top:14px;">🎲 تحدٍّ جديد</button>
+  <button class="btn btn-ghost" onclick="showWinner()">🏆 انتهينا!</button>
+</div>
+
+<!-- الفائز -->
+<div id="screen-winner" class="screen">
+  <div class="trophy-wrap">
+    <div class="trophy-anim">🏆</div>
+    <div class="trophy-title">أحسنتم!</div>
+    <p class="trophy-sub">عبرتم كل المراحل معاً —<br>اكتشفتم، حققتم، وابتكرتم 🎉<br><br>
+    <strong style="color:var(--amber2);">العائلة الأكثر فضولاً في الملجأ!</strong></p>
+    <button class="btn btn-gold" style="max-width:280px;margin-top:14px;" onclick="showScreen('home')">🔄 لعبة أخرى!</button>
+  </div>
+</div>
+
+<script>
+var CLUES=[
+  'لونه أحمر','لونه أزرق','لونه أبيض','لونه أسود','لونه أصفر','لونه أخضر',
+  'مستدير','مربع','طويل','صغير جداً','كبير','مسطّح',
+  'صلب عند اللمس','ناعم عند اللمس','بارد عند اللمس','أملس','خشن','خفيف جداً',
+  'مصنوع من بلاستيك','مصنوع من معدن','مصنوع من قماش','مصنوع من خشب','مصنوع من ورق',
+  'نستخدمه كل يوم','له مقبض','فيه ثقوب','فيه أرقام','فيه أكثر من ٣ ألوان',
+  'على الجدار','على الأرض','بجانب الباب','في مكان مرتفع',
+  'يصدر صوتاً','يمكن ثنيه','للتخزين','له زر','له فتحة',
+];
+var QUESTIONS=[
+  {q:'ما مادة صنعه — ولماذا؟',sub:'فكّروا في المادة — بلاستيك؟ معدن؟ خشب؟ ولماذا هذا الاختيار؟'},
+  {q:'من اخترعه — ولماذا؟',sub:'حاولوا تخيّل — ما الذي دفع شخصاً لاختراع هذا الشيء؟'},
+  {q:'كم سنة لهذا الشيء برأيكم؟',sub:'أعطوا تقديراً — وكيف يمكن معرفة ذلك؟'},
+  {q:'لو كان هذا الشيء حياً — ماذا يشعر الآن؟',sub:'سعيد؟ متعب؟ ممل؟ ولماذا؟'},
+  {q:'ماذا كان سيحدث لو لم يُخترع؟',sub:'فكّروا كيف كانت الحياة ستختلف'},
+  {q:'ما الاسم السري لهذا الشيء؟',sub:'كل شخص يقترح اسماً — ونصوّت على الأفضل'},
+  {q:'من أين جاء إلى هنا؟',sub:'مصنع؟ محل؟ هدية؟ احكوا قصته'},
+  {q:'ما الذي يميّزه وغير ظاهر للعيان؟',sub:'ما الذي لا ينتبه له الناس عادةً؟'},
+  {q:'بأي حيوان يذكّركم؟',sub:'في الشكل، اللون، الحركة — ولماذا؟'},
+  {q:'ماذا يعتقد عن الملجأ؟',sub:'لو كان له رأي عن الوضع، ماذا كان سيقول؟'},
+];
+var CHALLENGES=[
+  'أعطوا الشيء اسماً أوّلاً وكنيةً ✍️',
+  'ابتكروا له قوة خارقة واحدة 🦸',
+  'صِفوا مشاعره الآن بثلاث كلمات 💬',
+  'غنّوا له أغنية من سطرين 🎵',
+  'اعملوا وضعية تشبه شكل الشيء 🤸',
+  'احكوا ماذا حلم الليلة 😴',
+  'ابتكروا له مهنة مفاجئة 👨‍🚀',
+  'أقنعوا بعضكم أن هذا الشيء هو الأهم في البيت 🏆',
+  'صِفوه كأنكم مراسلون في التلفزيون 📺',
+  'ابتكروا له عدواً وحليفاً 🗡️❤️',
+  'ابنوا جملة عنه كل كلمة تبدأ بنفس الحرف 🔤',
+  'تخيّلوا أنه جاء من بلد بعيد — من أين ولماذا؟ 🌍',
+];
+
+var players=[],currentPlayer=0,clueIdx=0,questionIdx=0,challengeIdx=0;
+var qFlipped=false,s1Count=0,s2Count=0,s3Count=0;
+
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var sc=document.getElementById('screen-'+n);
+  if(sc){sc.classList.add('active');window.scrollTo(0,0);}
+}
+function addPlayerRow(){
+  var list=document.getElementById('players-list');
+  if(list.querySelectorAll('.player-row').length>=6)return;
+  var n=list.querySelectorAll('.player-row').length+1;
+  var div=document.createElement('div');div.className='player-row';
+  div.innerHTML='<input class="player-input" type="text" placeholder="اسم اللاعب/ة '+n+'" maxlength="12"><button class="btn-remove" onclick="removePlayer(this)">✕</button>';
+  list.appendChild(div);
+  if(list.querySelectorAll('.player-row').length>=6)document.getElementById('btn-add').style.display='none';
+  div.querySelector('input').focus();
+}
+function removePlayer(btn){
+  var list=document.getElementById('players-list');
+  if(list.querySelectorAll('.player-row').length<=1)return;
+  btn.closest('.player-row').remove();
+  document.getElementById('btn-add').style.display='flex';
+}
+function startGame(){
+  var inputs=document.querySelectorAll('#players-list .player-input');
+  players=Array.from(inputs).map(function(i){return i.value.trim();}).filter(Boolean);
+  if(!players.length)players=['لاعب ١'];
+  currentPlayer=0;clueIdx=0;questionIdx=0;challengeIdx=0;s1Count=0;s2Count=0;s3Count=0;qFlipped=false;
+  shuffleArr(CLUES);shuffleArr(QUESTIONS);shuffleArr(CHALLENGES);
+  var strip=document.getElementById('turns-strip');
+  strip.innerHTML=players.map(function(p,i){return'<div class="turn-tag'+(i===0?' active':'')+'" id="turn-'+i+'" onclick="setPlayer('+i+')">'+p+'</div>';}).join('');
+  updatePN();showClue();updateProgress('s1',0);
+  document.getElementById('s1-next').style.display='none';
+  showScreen('s1');
+}
+function setPlayer(i){
+  currentPlayer=i;
+  document.querySelectorAll('.turn-tag').forEach(function(t){t.classList.remove('active')});
+  var t=document.getElementById('turn-'+i);if(t)t.classList.add('active');
+  updatePN();
+}
+function updatePN(){var el=document.getElementById('current-player-name');if(el&&players[currentPlayer])el.textContent=players[currentPlayer];}
+function nextClue(){
+  s1Count++;
+  if(s1Count>=3)document.getElementById('s1-next').style.display='flex';
+  updateProgress('s1',Math.min(s1Count/6*100,100));
+  clueIdx=(clueIdx+1)%CLUES.length;currentPlayer=(currentPlayer+1)%players.length;
+  setPlayer(currentPlayer);showClue();
+}
+function showClue(){
+  var el=document.getElementById('s1-prompt');
+  el.classList.add('changing');
+  setTimeout(function(){el.textContent=CLUES[clueIdx];el.classList.remove('changing');},300);
+}
+function goToS2(){
+  var wrap=document.getElementById('q-dots');
+  wrap.innerHTML=Array.from({length:6},function(_,i){return'<div class="q-dot" id="qd'+i+'"></div>';}).join('');
+  updateProgress('s2',0);document.getElementById('q-inner').classList.remove('flipped');qFlipped=false;questionIdx=0;showScreen('s2');
+}
+function flipQuestion(){
+  var inner=document.getElementById('q-inner');
+  if(!qFlipped){var q=QUESTIONS[questionIdx%QUESTIONS.length];document.getElementById('q-text').textContent=q.q;document.getElementById('q-sub').textContent=q.sub;inner.classList.add('flipped');qFlipped=true;}
+  else{inner.classList.remove('flipped');qFlipped=false;}
+}
+function nextQuestion(){
+  s2Count++;var d=document.getElementById('qd'+Math.min(s2Count-1,5));if(d)d.classList.add('done');
+  updateProgress('s2',Math.min(s2Count/6*100,100));
+  questionIdx=(questionIdx+1)%QUESTIONS.length;document.getElementById('q-inner').classList.remove('flipped');qFlipped=false;
+}
+function goToS3(){
+  s3Count=0;updateProgress('s3',0);document.getElementById('c-card').style.display='none';
+  var si=document.getElementById('spin-inner');si.textContent='اضغلوا!\n🎡';si.classList.add('show');
+  document.getElementById('spin-hint').textContent='👇 اضغلوا للحصول على تحدٍّ';showScreen('s3');
+}
+function spinChallenge(){
+  var circle=document.getElementById('spin-circle');var si=document.getElementById('spin-inner');
+  s3Count++;updateProgress('s3',Math.min(s3Count/5*100,100));
+  si.classList.remove('show');circle.classList.remove('spinning');void circle.offsetWidth;circle.classList.add('spinning');
+  challengeIdx=(challengeIdx+1)%CHALLENGES.length;var ch=CHALLENGES[challengeIdx];
+  setTimeout(function(){
+    si.textContent='✨';si.classList.add('show');
+    var cCard=document.getElementById('c-card');cCard.style.display='flex';
+    var cText=document.getElementById('c-text');cText.classList.add('changing');
+    setTimeout(function(){cText.textContent=ch;cText.classList.remove('changing');},300);
+    document.getElementById('spin-hint').textContent='🎉 نفّذوا التحدي — ثم دوّروا مجدداً!';
+  },650);
+}
+function showWinner(){
+  showScreen('winner');
+  var colors=['#fde68a','#fca5a5','#a7f3d0','#c4b5fd','#7dd3fc','#f4a535'];
+  for(var i=0;i<90;i++){
+    var el=document.createElement('div');el.className='confetti-piece';
+    el.style.cssText='left:'+Math.random()*100+'%;background:'+colors[Math.floor(Math.random()*colors.length)]+';width:'+(6+Math.random()*10)+'px;height:'+(6+Math.random()*10)+'px;border-radius:'+(Math.random()>.5?'50%':'2px')+';--dur:'+(2+Math.random()*3)+'s;--delay:'+Math.random()*2+'s;z-index:999;';
+    document.body.appendChild(el);setTimeout(function(){el.remove()},5500);
+  }
+}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}}
+function updateProgress(s,p){var el=document.getElementById(s+'-progress');if(el)el.style.width=p+'%';}
+</script>
+</body>
+</html>
